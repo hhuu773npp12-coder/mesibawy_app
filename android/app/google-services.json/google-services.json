@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "350569343651",
+    "project_id": "msebaawi-app",
+    "storage_bucket": "msebaawi-app.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:350569343651:android:2419ca3ce743b0be2ead16",
+        "android_client_info": {
+          "package_name": "com.example.mesibawy"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBIVaymN_2kwLtf8-b-NZ4K5o7ioQKOWhk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

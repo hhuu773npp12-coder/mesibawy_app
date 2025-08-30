@@ -1,0 +1,194 @@
+import 'package:flutter/material.dart';
+import 'profile_page.dart';
+import 'wallet_page.dart';
+import 'notifications_page.dart';
+import 'orders_page.dart';
+
+class KiaPassengerMain extends StatefulWidget {
+  @override
+  _KiaPassengerMainState createState() => _KiaPassengerMainState();
+}
+
+class _KiaPassengerMainState extends State<KiaPassengerMain> {
+  int _selectedIndex = 0;
+  String? expandedOrderId;
+
+  final List<Widget> _pages = [
+    Container(), // الرئيسية رح نبنيها تحت
+    ProfilePage(),
+    WalletPage(),
+    NotificationsPage(),
+    OrdersPage(),
+  ];
+
+  void _onItemTapped(int index) {
+    setState(() {
+      _selectedIndex = index;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text("مسيباوي")),
+      body: _selectedIndex == 0
+          ? buildMainOrders()
+          : _pages[_selectedIndex],
+      bottomNavigationBar: BottomNavigationBar(
+        type: BottomNavigationBarType.fixed,
+        currentIndex: _selectedIndex,
+        onTap: _onItemTapped,
+        items: const [
+          BottomNavigationBarItem(icon: Icon(Icons.home), label: "الرئيسية"),
+          BottomNavigationBarItem(icon: Icon(Icons.person), label: "الملف"),
+          BottomNavigationBarItem(icon: Icon(Icons.account_balance_wallet), label: "المحفظة"),
+          BottomNavigationBarItem(icon: Icon(Icons.notifications), label: "الإشعارات"),
+          BottomNavigationBarItem(icon: Icon(Icons.list), label: "الطلبات"),
+        ],
+      ),
+    );
+  }
+
+  /// 🏠 الرئيسية (طلبات الخطوط + الحملات)
+  Widget buildMainOrders() {
+    return ListView(
+      children: [
+        buildLineOrderCard("order123", {
+          "school": "ثانوية المساء",
+          "students": [
+            {"name": "علي", "phone": "0770000001", "location": "Baghdad"},
+            {"name": "حسن", "phone": "0770000002", "location": "Baghdad"},
+          ],
+          "price": 10000,
+        }),
+        buildCampaignOrderCard("camp567", {
+          "shrine": "الإمام الحسين (ع)",
+          "members": [
+            {"name": "محمد", "phone": "0771111111", "location": "Karbala"},
+            {"name": "حيدر", "phone": "0772222222", "location": "Najaf"},
+          ],
+          "price": 8000,
+        }),
+      ],
+    );
+  }
+
+  /// 🚌 كارت طلب خط
+  Widget buildLineOrderCard(String orderId, Map<String, dynamic> data) {
+    bool expanded = expandedOrderId == orderId;
+    return Card(
+      margin: EdgeInsets.all(8),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ListTile(
+            title: Text("📘 ${data["school"]}"),
+            subtitle: Text("عدد الطلاب: ${data["students"].length}"),
+          ),
+          if (!expanded)
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                TextButton(
+                  onPressed: () {
+                    setState(() => expandedOrderId = orderId);
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text("✅ تم خصم العمولة والموافقة على الخط")),
+                    );
+                  },
+                  child: Text("موافقة"),
+                ),
+                TextButton(
+                  onPressed: () {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text("❌ تم رفض الطلب")),
+                    );
+                  },
+                  child: Text("عدم الموافقة"),
+                ),
+              ],
+            ),
+          if (expanded)
+            Column(
+              children: [
+                ...data["students"].map<Widget>((s) => ListTile(
+                      leading: Icon(Icons.person),
+                      title: Text(s["name"]),
+                      subtitle: Text("📍 ${s["location"]} - ☎ ${s["phone"]}"),
+                    )),
+                SizedBox(height: 8),
+                ElevatedButton(
+                  onPressed: () {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text("🚍 تم تسجيل رحلة اليوم")),
+                    );
+                  },
+                  child: Text("تم الرحلة اليوم"),
+                ),
+                SizedBox(height: 8),
+              ],
+            ),
+        ],
+      ),
+    );
+  }
+
+  /// 🕋 كارت حملة زيارة
+  Widget buildCampaignOrderCard(String orderId, Map<String, dynamic> data) {
+    bool expanded = expandedOrderId == orderId;
+    return Card(
+      margin: EdgeInsets.all(8),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ListTile(
+            title: Text("🕋 حملة: ${data["shrine"]}"),
+            subtitle: Text("عدد الأشخاص: ${data["members"].length}"),
+          ),
+          if (!expanded)
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                TextButton(
+                  onPressed: () {
+                    setState(() => expandedOrderId = orderId);
+                  },
+                  child: Text("موافقة"),
+                ),
+                TextButton(
+                  onPressed: () {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text("❌ تم رفض الطلب")),
+                    );
+                  },
+                  child: Text("عدم الموافقة"),
+                ),
+              ],
+            ),
+          if (expanded)
+            Column(
+              children: [
+                ...data["members"].map<Widget>((m) => ListTile(
+                      leading: Icon(Icons.person),
+                      title: Text(m["name"]),
+                      subtitle: Text("📍 ${m["location"]} - ☎ ${m["phone"]}"),
+                    )),
+                SizedBox(height: 8),
+                ElevatedButton(
+                  onPressed: () {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text("✅ تمت الحملة - خصم العمولة")),
+                    );
+                  },
+                  child: Text("تمت الرحلة"),
+                ),
+                SizedBox(height: 8),
+              ],
+            ),
+        ],
+      ),
+    );
+  }
+}
